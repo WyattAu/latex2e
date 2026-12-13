@@ -22,10 +22,14 @@ on:
         required: true
         type: boolean
 
+permissions:
+  contents: read
+
 jobs:
   # Update the TeX Live tree if necessary
   texlive-cache:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     name: Update TeX Live
     outputs:
       cache_key: ${{ steps.texlive.outputs.cache_key }}
@@ -45,6 +49,7 @@ jobs:
   # For tags we do not run this since we run the release job instead.
   l3build:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     strategy:
       fail-fast: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.fail-fast) }}
       matrix:
@@ -193,6 +198,7 @@ jobs:
           retention-days: 3
   docs:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     strategy:
       fail-fast: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.fail-fast) }}
       matrix:
@@ -264,6 +270,7 @@ jobs:
   notifiy:
     name: Send notifications
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     # Run after the `l3build` job in order to be able to react to it's output.
     needs:
       - l3build
